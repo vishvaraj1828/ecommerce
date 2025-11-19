@@ -1,293 +1,259 @@
-import React, { createContext, useState } from "react";
-import all_product from "../components/Assets/all_product";
+import React, { createContext, useEffect, useState } from "react";
 
 export const ShopContext = createContext(null);
 
-const getDefaultCart = () => {
-  let cart = {};
-  for (let index = 0; index < all_product.length + 1; index++) {
-    cart[index] = 0;
-  }
-  return cart;
-};
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
-const ShopContextProvider = (props) => {
-  const [cartItems, setCartItems] = useState(getDefaultCart());
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [adminProducts, setAdminProducts] = useState(all_product);
-  const [orders, setOrders] = useState([
-    {
-      id: 1,
-      customer: "John ",
-      email: "john@example.com",
-      date: "2025-10-11",
-      amount: 100.00,
-      status: "delivered",
-      items: [
-        { productId: 1, quantity: 2, price: 50.00 },
-        { productId: 3, quantity: 1, price: 20.00 }
-      ]
-    },
-    {
-      id: 2,
-      customer: "Paras",
-      email: "jane@example.com",
-      date: "2025-10-27",
-      amount: 89.98,
-      status: "pending",
-      items: [
-        { productId: 2, quantity: 1, price: 89.99 }
-      ]
-    },
-    {
-      id: 3,
-      customer: "Miraj",
-      email: "mike@example.com",
-      date: "2025-11-03",
-      amount: 250,
-      status: "processing",
-      items: [
-        { productId: 4, quantity: 1, price: 100.00 },
-        { productId: 5, quantity: 1, price: 85.00 },
-        { productId: 6, quantity: 1, price: 25.50 }
-      ]
+const ShopContextProvider = ({ children }) => {
+  const [products, setProducts] = useState([]);
+  const [cartItems, setCartItems] = useState({});
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user")) || null;
+    } catch {
+      return null;
     }
-  ]);
-  
-  const [customers, setCustomers] = useState([
-    {
-      id: 1,
-      name: "John Doe",
-      email: "john@example.com",
-      joinDate: "2024-01-10",
-      totalOrders: 3,
-      totalSpent: 450.00
-    },
-    {
-      id: 2,
-      name: "Jane Smith",
-      email: "jane@example.com",
-      joinDate: "2024-01-12",
-      totalOrders: 8,
-      totalSpent: 89.99
-    },
-    {
-      id: 3,
-      name: "Mike Johnson",
-      email: "mike@example.com",
-      joinDate: "2024-01-08",
-      totalOrders: 5,
-      totalSpent: 890.50
-    },
-    {
-      id: 4,
-      name: "Sarah Wilson",
-      email: "sarah@example.com",
-      joinDate: "2024-01-05",
-      totalOrders: 2,
-      totalSpent: 210.00
-    }
-  ]);
+  });
+  const [token, setToken] = useState(localStorage.getItem("token") || null);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
-  // Existing cart functions
-  const addToCart = (itemId) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }));
+  const currentUserId = user?.userId || "guest";
+
+  /* --------------------------------------------------
+     PRODUCTS FETCH
+  --------------------------------------------------*/
+  const fetchProducts = async () => {
+    setIsLoadingProducts(true);
+    try {
+      const res = await fetch(`${API}/api/products`);
+      const data = await res.json();
+      setProducts(data);
+    } catch (err) {
+      console.error("fetchProducts:", err);
+    }
+    setIsLoadingProducts(false);
   };
 
-  const removeFromCart = (itemId) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
+  /* --------------------------------------------------
+     AUTH
+  --------------------------------------------------*/
+
+  const signup = async ({ name, email, password }) => {
+    try {
+      const res = await fetch(`${API}/api/auth/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
+  };
+
+  const login = async ({ email, password }) => {
+    try {
+      const res = await fetch(`${API}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.message);
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data));
+      setToken(data.token);
+      setUser(data);
+
+      await loadCartForUser(data.userId);
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
+  };
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setToken(null);
+    setUser(null);
+    setCartItems({});
+  };
+
+  /* --------------------------------------------------
+     CART LOAD & SAVE
+  --------------------------------------------------*/
+
+  const loadCartForUser = async (userId = currentUserId) => {
+    try {
+      const res = await fetch(`${API}/api/cart/${userId}`);
+      const data = await res.json();
+
+      if (!data.cartItems) return setCartItems({});
+
+      const map = {};
+      data.cartItems.forEach((item) => {
+        const pid = item.productId?._id || item.productId;
+        map[pid] = item.quantity;
+      });
+
+      setCartItems(map);
+    } catch (err) {
+      console.error("loadCartForUser:", err);
+    }
+  };
+
+  const persistCartForUser = async (userId = currentUserId, cart = cartItems) => {
+    try {
+      await fetch(`${API}/api/cart/${userId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ cart }),
+      });
+    } catch (err) {
+      console.error("persistCartForUser:", err);
+    }
+  };
+
+  /* --------------------------------------------------
+     CART OPERATIONS
+  --------------------------------------------------*/
+
+  const addToCart = (productId, qty = 1) => {
+    setCartItems((prev) => {
+      const updated = { ...prev, [productId]: (prev[productId] || 0) + qty };
+      persistCartForUser(currentUserId, updated);
+      return updated;
+    });
+  };
+
+  const removeFromCart = (productId, qty = 1) => {
+    setCartItems((prev) => {
+      const newQty = (prev[productId] || 0) - qty;
+      const updated = { ...prev };
+
+      if (newQty <= 0) {
+        delete updated[productId];
+      } else {
+        updated[productId] = newQty;
+      }
+
+      persistCartForUser(currentUserId, updated);
+      return updated;
+    });
+  };
+
+  const clearCart = () => {
+    setCartItems({});
+    persistCartForUser(currentUserId, {});
   };
 
   const getTotalCartAmount = () => {
-    let totalAmount = 0;
-    for (const item in cartItems) {
-      if (cartItems[item] > 0) {
-        let itemInfo = all_product.find(
-          (product) => product.id === Number(item)
-        );
-        totalAmount += itemInfo.new_price * cartItems[item];
-      }
-    }
-    return totalAmount;
+    return Object.entries(cartItems).reduce((total, [pid, qty]) => {
+      const p = products.find((pr) => pr._id === pid);
+      if (!p) return total;
+      return total + p.new_price * qty;
+    }, 0);
   };
 
   const getTotalCartItems = () => {
-    let total = 0;
-    for (const item in cartItems) {
-      if (cartItems[item] > 0) {
-        total += cartItems[item];
-      }
+    return Object.values(cartItems).reduce((a, b) => a + b, 0);
+  };
+
+  /* --------------------------------------------------
+     ADMIN PRODUCT CRUD
+  --------------------------------------------------*/
+
+  const getAuthHeader = () =>
+    token ? { Authorization: `Bearer ${token}` } : {};
+
+  const addProduct = async (product) => {
+    try {
+      const res = await fetch(`${API}/api/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...getAuthHeader() },
+        body: JSON.stringify(product),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      fetchProducts();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message };
     }
-    return total;
   };
 
-  // Admin functions
-  const addProduct = (product) => {
-    const newProduct = {
-      ...product,
-      id: adminProducts.length + 1,
-      image: product.image || "/default-product.png" // Default image if none provided
-    };
-    setAdminProducts(prev => [...prev, newProduct]);
-    return newProduct;
+  const updateProduct = async (id, updates) => {
+    try {
+      const res = await fetch(`${API}/api/products/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", ...getAuthHeader() },
+        body: JSON.stringify(updates),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      fetchProducts();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
   };
 
-  const updateProduct = (id, updatedProduct) => {
-    setAdminProducts(prev => 
-      prev.map(product => 
-        product.id === id ? { ...product, ...updatedProduct } : product
-      )
-    );
+  const deleteProduct = async (id) => {
+    try {
+      const res = await fetch(`${API}/api/products/${id}`, {
+        method: "DELETE",
+        headers: { ...getAuthHeader() },
+      });
+      if (!res.ok) throw new Error("Delete failed");
+      fetchProducts();
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message };
+    }
   };
 
-  const deleteProduct = (id) => {
-    setAdminProducts(prev => prev.filter(product => product.id !== id));
-  };
+  /* --------------------------------------------------
+     On Mount
+  --------------------------------------------------*/
+  useEffect(() => {
+    fetchProducts();
+    loadCartForUser(currentUserId);
+  }, []);
 
-  // Order management functions
-  const updateOrderStatus = (orderId, newStatus) => {
-    setOrders(prev =>
-      prev.map(order =>
-        order.id === orderId ? { ...order, status: newStatus } : order
-      )
-    );
-  };
+  /* --------------------------------------------------
+     PROVIDER VALUE
+  --------------------------------------------------*/
+  const value = {
+    products,
+    isLoadingProducts,
 
-  const deleteOrder = (orderId) => {
-    setOrders(prev => prev.filter(order => order.id !== orderId));
-  };
+    user,
+    token,
+    signup,
+    login,
+    logout,
 
-  const addOrder = (order) => {
-    const newOrder = {
-      ...order,
-      id: Math.max(...orders.map(o => o.id), 0) + 1,
-      date: new Date().toISOString().split('T')[0]
-    };
-    setOrders(prev => [...prev, newOrder]);
-    return newOrder;
-  };
-
-  // Customer management functions
-  const updateCustomer = (id, updatedCustomer) => {
-    setCustomers(prev =>
-      prev.map(customer =>
-        customer.id === id ? { ...customer, ...updatedCustomer } : customer
-      )
-    );
-  };
-
-  const deleteCustomer = (id) => {
-    setCustomers(prev => prev.filter(customer => customer.id !== id));
-  };
-
-  const addCustomer = (customer) => {
-    const newCustomer = {
-      ...customer,
-      id: Math.max(...customers.map(c => c.id), 0) + 1,
-      joinDate: new Date().toISOString().split('T')[0],
-      totalOrders: 0,
-      totalSpent: 0
-    };
-    setCustomers(prev => [...prev, newCustomer]);
-    return newCustomer;
-  };
-
-  // Admin authentication
-  const loginAsAdmin = () => {
-    setIsAdmin(true);
-  };
-
-  const logoutAdmin = () => {
-    setIsAdmin(false);
-  };
-
-  // Analytics and statistics
-  const getDashboardStats = () => {
-    const totalRevenue = orders.reduce((sum, order) => sum + order.amount, 0);
-    const totalOrders = orders.length;
-    const totalProducts = adminProducts.length;
-    const totalCustomers = customers.length;
-    
-    const monthlyRevenue = orders
-      .filter(order => order.date.startsWith('2024-01'))
-      .reduce((sum, order) => sum + order.amount, 0);
-    
-    const monthlyGrowth = totalRevenue > 0 ? ((monthlyRevenue / totalRevenue) * 100).toFixed(1) : 0;
-
-    return {
-      totalRevenue,
-      totalOrders,
-      totalProducts,
-      totalCustomers,
-      monthlyRevenue,
-      monthlyGrowth
-    };
-  };
-
-  const getCategoryStats = () => {
-    const categoryCount = {};
-    adminProducts.forEach(product => {
-      categoryCount[product.category] = (categoryCount[product.category] || 0) + 1;
-    });
-    return categoryCount;
-  };
-
-  const getRecentOrders = (limit = 5) => {
-    return orders
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
-      .slice(0, limit);
-  };
-
-  const getTopCustomers = (limit = 5) => {
-    return customers
-      .sort((a, b) => b.totalSpent - a.totalSpent)
-      .slice(0, limit);
-  };
-
-  const contextValue = {
-    // Cart functionality
-    getTotalCartAmount,
-    getTotalCartItems,
-    all_product: adminProducts,
     cartItems,
     addToCart,
     removeFromCart,
-    
-    // Admin authentication
-    isAdmin,
-    loginAsAdmin,
-    logoutAdmin,
-    
-    // Product management
-    adminProducts,
+    clearCart,
+    getTotalCartAmount,
+    getTotalCartItems,
+
     addProduct,
     updateProduct,
     deleteProduct,
-    
-    // Order management
-    orders,
-    updateOrderStatus,
-    deleteOrder,
-    addOrder,
-    getRecentOrders,
-    
-    // Customer management
-    customers,
-    updateCustomer,
-    deleteCustomer,
-    addCustomer,
-    getTopCustomers,
-    
-    // Analytics
-    getDashboardStats,
-    getCategoryStats
   };
 
-  return (
-    <ShopContext.Provider value={contextValue}>
-      {props.children}
-    </ShopContext.Provider>
-  );
+  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 };
 
 export default ShopContextProvider;

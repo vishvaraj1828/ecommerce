@@ -1,15 +1,15 @@
-import React from 'react'
-import CartItems from "../components/CartItems/CartItems"
+import React from "react";
+import CartItems from "../components/CartItems/CartItems";
 
 const Cart = () => {
   return (
     <div>
-      <CartItems/>
+      <CartItems />
     </div>
-  )
-}
+  );
+};
 
-export default Cart
+export default Cart;
 
 
 // import { useContext } from "react";
