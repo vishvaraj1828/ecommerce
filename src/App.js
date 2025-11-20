@@ -1,13 +1,21 @@
+import React from "react";
 import "./App.css";
-import Navbar from "./components/navbar/Navbar";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Product from "./Pages/Product";
-import LoginSignup from "./Pages/LoginSignup";
+
+// Navbar
+import Navbar from "./components/navbar/Navbar";
+
+// Pages
 import Shop from "./Pages/Shop";
 import ShopCategory from "./Pages/ShopCategory";
+import Product from "./Pages/Product";
 import Cart from "./Pages/Cart";
+import LoginSignup from "./Pages/LoginSignup";
+
+// Footer
 import Footer from "./components/footer/Footer.jsx";
 
+// Category Banners
 import men_banner from "./components/Assets/banner_mens.png";
 import women_banner from "./components/Assets/banner_women.png";
 import kid_banner from "./components/Assets/banner_kids.png";
@@ -23,25 +31,40 @@ function App() {
       <Navbar />
 
       <Routes>
+        {/* Home */}
         <Route path="/" element={<Shop />} />
 
-        <Route path="/mens" element={<ShopCategory banner={men_banner} category="men" />} />
-        <Route path="/womens" element={<ShopCategory banner={women_banner} category="women" />} />
-        <Route path="/kids" element={<ShopCategory banner={kid_banner} category="kid" />} />
+        {/* Shirts */}
+        <Route
+          path="/mens"
+          element={<ShopCategory banner={men_banner} category="men" />}
+        />
 
-        {/* FIXED PRODUCT ROUTE */}
+        {/* Pants – men category */}
+        <Route
+          path="/pants"
+          element={<ShopCategory banner={women_banner} category="men" />}
+        />
+
+        {/* Kids */}
+        <Route
+          path="/kids"
+          element={<ShopCategory banner={kid_banner} category="kid" />}
+        />
+
+        {/* Product Details */}
         <Route path="/product/:productId" element={<Product />} />
 
+        {/* Cart */}
         <Route path="/cart" element={<Cart />} />
+
+        {/* Login */}
         <Route path="/login" element={<LoginSignup />} />
 
-        {/* ADMIN */}
+        {/* Admin Dashboard */}
         <Route path="/admin" element={<DashboardLayout />}>
           <Route index element={<DashboardOverview />} />
           <Route path="products" element={<ProductsManagement />} />
-          <Route path="orders" element={<div className="dashboard-section"><h1>Coming Soon... 😇</h1></div>} />
-          <Route path="customers" element={<div className="dashboard-section"><h1>Coming Soon... 😇</h1></div>} />
-          <Route path="analytics" element={<div className="dashboard-section"><h1>Coming Soon... 😇</h1></div>} />
         </Route>
       </Routes>
 

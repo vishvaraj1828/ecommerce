@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import "./CSS/ShopCategory.css";
 import { ShopContext } from "../context/ShopContext";
-import Item from "../components/Item/Item";
+import Item from "../components/item/Item";
 
 
 const ShopCategory = ({ banner, category }) => {

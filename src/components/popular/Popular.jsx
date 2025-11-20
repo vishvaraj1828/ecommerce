@@ -1,27 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import "./Popular.css";
-import Item from "../Item/Item";
-
-const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import data_product from "../Assets/data";
+import Item from "../item/Item";  // FIXED PATH (lowercase)
 
 const Popular = () => {
-  const [products, setProducts] = useState([]);
-
-  const fetchPopularProducts = async () => {
-    try {
-      const res = await fetch(`${API}/api/products/popular`);
-      if (!res.ok) throw new Error("Failed to fetch popular products");
-
-      const data = await res.json();
-      setProducts(data);
-    } catch (error) {
-      console.error("Error fetching popular products:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchPopularProducts();
-  }, []);
+  // Only show men products
+  const menProducts = data_product.filter(
+    (p) => p.category.toLowerCase() === "men"
+  );
 
   return (
     <div className="popular">
@@ -29,20 +15,16 @@ const Popular = () => {
       <hr />
 
       <div className="popular-item">
-        {products.length === 0 ? (
-          <p>Loading popular items...</p>
-        ) : (
-          products.map((item) => (
-            <Item
-              key={item._id}
-              _id={item._id}
-              name={item.name}
-              image={item.image}
-              new_price={item.new_price}
-              old_price={item.old_price}
-            />
-          ))
-        )}
+        {menProducts.map((item) => (
+          <Item
+            key={item.id}
+            id={item.id}
+            name={item.name}
+            image={item.image}
+            new_price={item.new_price}
+            old_price={item.old_price}
+          />
+        ))}
       </div>
     </div>
   );

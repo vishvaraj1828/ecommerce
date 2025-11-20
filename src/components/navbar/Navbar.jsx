@@ -12,7 +12,6 @@ const Navbar = () => {
 
   return (
     <div className="navbar" style={{ backgroundColor: "aqua" }}>
-      
       {/* Logo */}
       <div className="nav-logo">
         <p>Santhiya Collections</p>
@@ -31,8 +30,8 @@ const Navbar = () => {
         </li>
 
         <li>
-          <Link to="/womens">Pants</Link>
-          {active("/womens")}
+          <Link to="/pants">Pants</Link>
+          {active("/pants")}
         </li>
 
         <li>
@@ -43,32 +42,24 @@ const Navbar = () => {
 
       {/* Right Section */}
       <div className="nav-login-cart">
-
-        {/* User Login / Logout */}
         {!user ? (
           <Link to="/login">
             <button>Login</button>
           </Link>
         ) : (
           <div className="nav-user-controls">
-            <span className="nav-username">
-              Hello, {user.name || "User"}
-            </span>
-
+            <span className="nav-username">Hello, {user.name || "User"}</span>
             <button onClick={logout} className="logout-btn">
               Logout
             </button>
           </div>
         )}
 
-        {/* Cart */}
         <Link to="/cart">
           <img src={cart_icon} alt="Cart" />
         </Link>
 
-        <div className="nav-cart-count">
-          {getTotalCartItems()}
-        </div>
+        <div className="nav-cart-count">{getTotalCartItems()}</div>
       </div>
     </div>
   );
