@@ -1,24 +1,20 @@
-import React from "react";
+import React, { useContext } from "react";
 import "./Popular.css";
-import data_product from "../Assets/data";
-import Item from "../item/Item";  // FIXED PATH (lowercase)
+import Item from "../item/Item";
+import { ShopContext } from "../../context/ShopContext";
 
 const Popular = () => {
-  // Only show men products
-  const menProducts = data_product.filter(
-    (p) => p.category.toLowerCase() === "men"
-  );
+  const { popular } = useContext(ShopContext);
 
   return (
     <div className="popular">
       <h1>POPULAR IN MEN</h1>
       <hr />
-
       <div className="popular-item">
-        {menProducts.map((item) => (
+        {popular.map((item) => (
           <Item
-            key={item.id}
-            id={item.id}
+            key={item._id}
+            _id={item._id}
             name={item.name}
             image={item.image}
             new_price={item.new_price}

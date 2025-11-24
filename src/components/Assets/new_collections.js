@@ -11,13 +11,15 @@ let new_collections = [
   {
     id: 12,
     name: "Mens Shirts & Pants",
+    category: "shirt",
     image: p1_img,
     new_price: 60.0,
     old_price: 100.5,
   },
   {
     id: 35,
-    name: "Boys  Sweatshirt",
+    name: "Boys Sweatshirt",
+    category: "kid",
     image: p2_img,
     new_price: 85.0,
     old_price: 120.5,
@@ -25,6 +27,7 @@ let new_collections = [
   {
     id: 14,
     name: "Men Solid Fit Bomber Jacket",
+    category: "shirt",
     image: p3_img,
     new_price: 80.0,
     old_price: 100.5,
@@ -32,6 +35,7 @@ let new_collections = [
   {
     id: 8,
     name: "Mens Shirts & Pants",
+    category: "shirt",
     image: p4_img,
     new_price: 200.0,
     old_price: 250.0,
@@ -39,6 +43,7 @@ let new_collections = [
   {
     id: 15,
     name: "Men Solid Fit Bomber Jacket",
+    category: "shirt",
     image: p5_img,
     new_price: 60.0,
     old_price: 90.5,
@@ -46,6 +51,7 @@ let new_collections = [
   {
     id: 2,
     name: "Mens Shirts & Pants",
+    category: "shirt",
     image: p6_img,
     new_price: 85.0,
     old_price: 120.5,
@@ -53,6 +59,7 @@ let new_collections = [
   {
     id: 17,
     name: "Men Solid Fit Bomber Jacket",
+    category: "shirt",
     image: p7_img,
     new_price: 60.0,
     old_price: 100.5,
@@ -60,6 +67,7 @@ let new_collections = [
   {
     id: 28,
     name: "Boys Sweatshirt",
+    category: "kid",
     image: p8_img,
     new_price: 100.0,
     old_price: 150.0,

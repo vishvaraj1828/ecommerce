@@ -1,0 +1,109 @@
+.admin-dashboard {
+    margin-left: 80px;
+    width: calc(100% - 220px);
+    padding: 30px 40px;
+    background: #f4f6f9;
+    min-height: 100vh;
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.admin-dashboard h1 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #1a1a1a;
+}
+
+/* ============================ STAT CARDS ============================ */
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+    margin-bottom: 35px;
+}
+
+.stat-card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    text-align: left;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+    transition: 0.3s ease;
+    border-left: 6px solid #007bff;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.12);
+}
+
+.stat-card h2 {
+    font-size: 34px;
+    font-weight: bold;
+    color: #007bff;
+    margin-bottom: 10px;
+}
+
+.stat-card p {
+    color: #444;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* ============================ RECENT ORDERS TITLE ============================ */
+.recent-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 20px 0 15px;
+    color: #1a1a1a;
+}
+
+/* ============================ RECENT ORDERS TABLE ============================ */
+.recent-orders {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.recent-orders th {
+    padding: 15px;
+    background: #007bff;
+    color: white;
+    font-size: 15px;
+    text-align: left;
+}
+
+.recent-orders td {
+    padding: 14px;
+    font-size: 14px;
+    color: #333;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.recent-orders tr:hover {
+    background: #f8faff;
+    cursor: pointer;
+}
+
+.recent-orders tr:last-child td {
+    border-bottom: none;
+}
+
+/* ============================ LOADING ============================ */
+.loading {
+    font-size: 22px;
+    text-align: center;
+    padding-top: 60px;
+    color: #007bff;
+    font-weight: 600;
+}

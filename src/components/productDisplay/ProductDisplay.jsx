@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import "./ProductDisplay.css";
 import star_icon from "../Assets/star_icon.png";
 import star_dull_icon from "../Assets/star_dull_icon.png";
@@ -6,6 +6,7 @@ import { ShopContext } from "../../context/ShopContext";
 
 const ProductDisplay = ({ product }) => {
   const { addToCart } = useContext(ShopContext);
+  const [msg, setMsg] = useState("");
 
   // Safety: If product not loaded yet
   if (!product) {
@@ -15,6 +16,16 @@ const ProductDisplay = ({ product }) => {
       </div>
     );
   }
+
+  const handleAddToCart = () => {
+    addToCart(product._id);
+
+    setMsg("Added to cart successfully!");
+
+    setTimeout(() => {
+      setMsg("");
+    }, 10000);
+  };
 
   return (
     <div className="productdisplay">
@@ -61,9 +72,16 @@ const ProductDisplay = ({ product }) => {
           quality fabric suitable for all-day wear.
         </div>
 
-        <button onClick={() => addToCart(product._id)}>
+        <button onClick={handleAddToCart}>
           ADD TO CART
         </button>
+
+        {/* ✅ Success Message */}
+        {msg && (
+          <p style={{ color: "green", fontWeight: "bold", marginTop: "10px" }}>
+            {msg}
+          </p>
+        )}
 
         <p className="productdisplay-right-category">
           <span>Category: </span>

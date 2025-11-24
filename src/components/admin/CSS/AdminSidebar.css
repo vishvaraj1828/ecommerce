@@ -1,0 +1,72 @@
+.admin-sidebar {
+  width: 260px;
+  height: 100vh;
+  background: #0b3954;
+  color: #fff;
+  padding: 20px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  box-shadow: 2px 0 12px rgba(0,0,0,0.2);
+}
+
+.admin-sidebar h2 {
+  margin-bottom: 25px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.admin-sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.admin-sidebar ul li {
+  margin-bottom: 18px;
+}
+
+.admin-sidebar ul li a {
+  color: #fff;
+  font-size: 18px;
+  padding: 10px 12px;
+  display: block;
+  border-radius: 6px;
+  transition: 0.2s ease;
+
+  /* 👇 FIX: remove underline + remove focus outline */
+  text-decoration: none !important;
+  outline: none !important;
+  border: none !important;
+}
+
+.admin-sidebar ul li a:hover {
+  color: #00d4ff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ACTIVE / CLICKED LINK */
+.admin-sidebar ul li a.active {
+  background: #00d4ff;
+  color: #0b3954;
+  font-weight: 700;
+
+  /* 👇 prevent outline box on active click */
+  outline: none !important;
+  border: none !important;
+}
+
+.logout-btn {
+  width: 100%;
+  padding: 10px;
+  background: #ff4b4b;
+  border: none;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 17px;
+  transition: 0.2s ease;
+}
+
+.logout-btn:hover {
+  background: #d60000;
+}

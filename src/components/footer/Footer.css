@@ -54,110 +54,162 @@
     background: #c7c7c7;
 } */
 
+/* ================================
+            FOOTER
+================================ */
 .footer {
+  background: #ffffff;
+  padding: 60px 20px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 50px;
-  /* background: yellowgreen; */
-  padding: 40px 20px;
+  gap: 45px;
+  border-top: 1px solid #e6e6e6;
+  font-family: "Inter", sans-serif;
 }
 
-/* Logo */
+/* ================================
+            LOGO SECTION
+================================ */
 .footer-logo {
   display: flex;
   align-items: center;
-  gap: 20px;
-}
-.footer-logo p {
-  color: #383838;
-  font-size: 46px;
-  font-weight: 700;
+  gap: 15px;
 }
 
-/* Links */
+.footer-logo p {
+  font-size: 40px;
+  font-weight: 800;
+  color: #2c3e50;
+  letter-spacing: 1px;
+}
+
+/* ================================
+            NAV LINKS
+================================ */
 .footer-links {
   display: flex;
+  gap: 45px;
   list-style: none;
-  gap: 50px;
-  color: #252525;
-  font-size: 20px;
-  cursor: pointer;
-}
-.footer-links li:hover {
-  text-decoration: underline;
+  font-size: 18px;
+  font-weight: 500;
+  color: #444;
+  transition: 0.3s ease;
+  flex-wrap: wrap;
 }
 
-/* Social Icons */
+.footer-links li {
+  cursor: pointer;
+  position: relative;
+}
+
+.footer-links li:hover {
+  color: #3498db;
+}
+
+/* Underline hover effect */
+.footer-links li::after {
+  content: "";
+  position: absolute;
+  width: 0%;
+  height: 2px;
+  background: #3498db;
+  left: 0;
+  bottom: -5px;
+  transition: width 0.3s ease;
+}
+.footer-links li:hover::after {
+  width: 100%;
+}
+
+/* ================================
+          SOCIAL ICONS
+================================ */
 .footer-social-icon {
   display: flex;
-  gap: 20px;
-}
-.footer-social-icon img {
-  border-radius: 60%;
-}
-.footer-icons-container {
-  padding: 10px;
-  border: 1px solid #ebebeb;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-.footer-icons-container:hover {
-  transform: scale(1.1);
+  gap: 18px;
 }
 
-/* Copyright */
-.footer-copyright {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 30px;
-  width: 100%;
-  margin-bottom: 30px;
-  color: #1a1a1a;
-  font-size: 20px;
-  text-align: center;
+.footer-icons-container {
+  padding: 12px;
+  border-radius: 50%;
+  border: 1px solid #dcdcdc;
+  transition: 0.3s ease;
+  cursor: pointer;
 }
+
+.footer-icons-container:hover {
+  background: #3498db;
+  transform: translateY(-3px);
+  border-color: #3498db;
+}
+
+.footer-icons-container img {
+  width: 25px;
+  height: 25px;
+  filter: grayscale(100%);
+  transition: 0.3s;
+}
+
+.footer-icons-container:hover img {
+  filter: grayscale(0%) brightness(5);
+}
+
+/* ================================
+          COPYRIGHT
+================================ */
+.footer-copyright {
+  width: 100%;
+  text-align: center;
+  font-size: 16px;
+  color: #555;
+}
+
 .footer-copyright hr {
   width: 80%;
+  margin: 20px auto;
+  height: 2px;
   border: none;
-  border-radius: 10px;
-  height: 3px;
-  background: #c7c7c7;
+  background: #e0e0e0;
+  border-radius: 5px;
 }
 
-/* Tablet (≤ 1024px) */
+/* ================================
+        RESPONSIVE DESIGN
+================================ */
+
+/* Tablets */
 @media (max-width: 1024px) {
   .footer-logo p {
-    font-size: 36px;
+    font-size: 32px;
   }
+
   .footer-links {
-    gap: 30px;
-    font-size: 18px;
+    gap: 25px;
+    font-size: 16px;
   }
 }
 
-/* Mobile (≤ 600px) */
+/* Mobile */
 @media (max-width: 600px) {
   .footer {
+    padding: 40px 15px;
     gap: 30px;
-    padding: 30px 10px;
   }
 
   .footer-logo {
     flex-direction: column;
-    gap: 10px;
-  }
-  .footer-logo p {
-    font-size: 28px;
     text-align: center;
+  }
+
+  .footer-logo p {
+    font-size: 26px;
   }
 
   .footer-links {
     flex-direction: column;
-    gap: 15px;
-    font-size: 16px;
+    gap: 14px;
+    font-size: 15px;
     align-items: center;
   }
 
@@ -165,8 +217,11 @@
     gap: 15px;
   }
 
+  .footer-icons-container {
+    padding: 10px;
+  }
+
   .footer-copyright {
-    font-size: 14px;
-    gap: 15px;
+    font-size: 13px;
   }
 }

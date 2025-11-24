@@ -1,0 +1,91 @@
+/* ===============================
+   ADMIN ORDERS TABLE STYLING
+   =============================== */
+
+.admin-dashboard {
+  padding: 20px;
+  width: 100%;
+}
+
+.admin-dashboard h1 {
+  font-size: 32px;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+/* Table container */
+.recent-orders {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Table Head */
+.recent-orders thead tr {
+  background: #007bff;
+  color: white;
+  text-align: left;
+  font-size: 16px;
+}
+
+.recent-orders th {
+  padding: 14px;
+  font-weight: 600;
+}
+
+/* Table Rows */
+.recent-orders td {
+  padding: 14px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+/* Image inside Orders */
+.order-product-image {
+  width: 45px;
+  height: 45px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+}
+
+/* Product details layout */
+.order-item-box {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.order-item-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.order-item-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.order-item-category,
+.order-item-qty {
+  font-size: 12px;
+  color: #777;
+}
+
+/* Status Dropdown */
+.recent-orders select {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  cursor: pointer;
+}
+
+/* Hover Row */
+.recent-orders tbody tr:hover {
+  background: #f8faff;
+  transition: 0.2s;
+}

@@ -27,45 +27,85 @@
     padding-bottom: 70px;
 } */
 
+/* ================================
+      DESCRIPTION BOX WRAPPER
+================================ */
 .descriptionbox {
   margin: 120px 170px;
+  font-family: "Inter", sans-serif;
+  color: #2c3e50;
 }
 
+/* ================================
+      NAVIGATION TABS
+================================ */
 .descriptionbox-navigator {
   display: flex;
-  flex-wrap: wrap; /* ✅ allows wrapping on smaller screens */
+  flex-wrap: wrap;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
 }
 
+/* Tabs */
 .descriptionbox-nav-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: 1;
+  text-align: center;
+  padding: 18px 0;
   font-size: 16px;
   font-weight: 600;
-  width: 171px;
-  height: 70px;
-  border: 1px solid #d0d0d0;
+  background: #ffffff;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: 0.3s ease;
+  border-right: 1px solid #e0e0e0;
 }
 
+.descriptionbox-nav-box:last-child {
+  border-right: none;
+}
+
+/* Active Tab */
+.descriptionbox-nav-box:not(.fade) {
+  background: #3498db;
+  color: #ffffff;
+  border-bottom: 3px solid #1f78c1;
+}
+
+/* Inactive Tab */
 .descriptionbox-nav-box.fade {
-  background: #fbfbfb;
-  color: #555;
+  background: #f8f9fb;
+  color: #6c7a89;
 }
 
+.descriptionbox-nav-box:hover {
+  background: #ecf6ff;
+  color: #3498db;
+}
+
+/* ================================
+      CONTENT BOX
+================================ */
 .descriptionbox-description {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  border: 1px solid #d0d0d0;
-  padding: 48px;
-  padding-bottom: 70px;
+  border: 1px solid #e0e0e0;
+  border-top: none;
+  padding: 40px;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.7;
+  background: #ffffff;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+  color: #34495e;
 }
 
-/* 📱 Tablet screens */
+.descriptionbox-description p {
+  margin-bottom: 18px;
+}
+
+/* ================================
+      RESPONSIVE STYLES
+================================ */
+
+/* Tablet */
 @media (max-width: 1024px) {
   .descriptionbox {
     margin: 80px 60px;
@@ -76,21 +116,20 @@
   }
 }
 
-/* 📱 Mobile screens */
+/* Mobile */
 @media (max-width: 600px) {
   .descriptionbox {
     margin: 40px 20px;
   }
 
   .descriptionbox-nav-box {
-    flex: 1 1 100%; /* ✅ nav boxes stack on mobile */
-    width: 100%;
-    height: 60px;
+    flex: 1 1 100%;
     font-size: 14px;
+    padding: 16px 0;
   }
 
   .descriptionbox-description {
-    padding: 20px;
+    padding: 22px;
     font-size: 14px;
   }
 }

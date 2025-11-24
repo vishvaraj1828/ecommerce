@@ -3,11 +3,16 @@ import "./CSS/ShopCategory.css";
 import { ShopContext } from "../context/ShopContext";
 import Item from "../components/item/Item";
 
-
 const ShopCategory = ({ banner, category }) => {
   const { products, isLoadingProducts } = useContext(ShopContext);
 
-  const filtered = products.filter((p) => p.category === category);
+  // ⭐ FIX — normalize category (pant → pants, shirts → shirt)
+  const normalize = (str) =>
+    str?.trim().toLowerCase().replace(/s$/, ""); // remove ending "s"
+
+  const filtered = products.filter(
+    (p) => normalize(p.category) === normalize(category)
+  );
 
   return (
     <div className="shop-category">
@@ -19,7 +24,6 @@ const ShopCategory = ({ banner, category }) => {
         </p>
       </div>
 
-      {/* Loading State */}
       {isLoadingProducts ? (
         <p className="loading-text">Loading products...</p>
       ) : (
@@ -29,8 +33,8 @@ const ShopCategory = ({ banner, category }) => {
           ) : (
             filtered.map((item) => (
               <Item
-                key={item._id}
-                _id={item._id}   // IMPORTANT: MongoDB ID
+                key={item._id || item.id}
+                _id={item._id || item.id}
                 name={item.name}
                 image={item.image}
                 new_price={item.new_price}

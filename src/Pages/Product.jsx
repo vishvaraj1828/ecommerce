@@ -1,46 +1,41 @@
 import React, { useContext } from "react";
-import { ShopContext } from "../context/ShopContext";
 import { useParams } from "react-router-dom";
-
-import Breadcrum from "../components/Breadcrums/Breadcrum";
+import { ShopContext } from "../context/ShopContext";
 import ProductDisplay from "../components/productDisplay/ProductDisplay";
-import DescriptionBox from "../components/DescriptionBox/DescriptionBox";
-import RelatedProducts from "../components/RelatedProducts/RelatedProducts";
+
+// STATIC DATA IMPORTS (IMPORTANT!)
+import newCollections from "../components/Assets/new_collections";
+import allProducts from "../components/Assets/all_product";
 
 const Product = () => {
-  const { products, isLoadingProducts } = useContext(ShopContext);
   const { productId } = useParams();
+  const { products } = useContext(ShopContext);
 
-  // Find product by MongoDB _id
-  const product = products.find((p) => p._id === productId);
+  let product = null;
 
-  // Loading state
-  if (isLoadingProducts || !products.length) {
-    return (
-      <div className="product-loading">
-        <p>Loading product...</p>
-      </div>
-    );
+  // 1️⃣ Try MongoDB
+  product = products.find((p) => p._id === productId);
+
+  // 2️⃣ Try New Collections
+  if (!product) {
+    product = newCollections.find((p) => p.id.toString() === productId);
   }
 
-  // If product not found
+  // 3️⃣ Try All Products
+  if (!product) {
+    product = allProducts.find((p) => p.id.toString() === productId);
+  }
+
   if (!product) {
     return (
-      <div className="product-not-found">
+      <div style={{ padding: "40px" }}>
         <h2>Product Not Found</h2>
-        <p>The product you are looking for does not exist.</p>
+        <p>ID: {productId}</p>
       </div>
     );
   }
 
-  return (
-    <div>
-      <Breadcrum product={product} />
-      <ProductDisplay product={product} />
-      <DescriptionBox />
-      <RelatedProducts category={product.category} />
-    </div>
-  );
+  return <ProductDisplay product={product} />;
 };
 
 export default Product;

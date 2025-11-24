@@ -9,7 +9,11 @@ const CartItems = () => {
     products,
     removeFromCart,
     getTotalCartAmount,
+    user,
+    token
   } = useContext(ShopContext);
+
+  const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
   const subtotal = getTotalCartAmount();
   const gstRate = 0.05;
@@ -22,10 +26,64 @@ const CartItems = () => {
     ([_, qty]) => qty > 0
   );
 
+  /* ----------------------------------------------------------------
+      PLACE ORDER (FIXED ENDPOINT)
+  ---------------------------------------------------------------- */
+  const placeOrder = async () => {
+    if (!user) {
+      alert("Please login to place an order");
+      return;
+    }
+
+    // Build items
+    const items = Object.entries(cartItems)
+      .filter(([_, qty]) => qty > 0)
+      .map(([productId, qty]) => {
+        const product = products.find((p) => p._id === productId);
+        if (!product) return null;
+
+        return {
+          productId,
+          quantity: qty,
+          price: product.new_price,
+        };
+      })
+      .filter(Boolean);
+
+    const body = {
+      items,
+      amount: total,
+      address: { street: "N/A", city: "N/A", zip: "000000" },
+      payment: { method: "COD" },
+    };
+
+    try {
+      // ✅ FIXED: Correct backend route
+      const res = await fetch(`${API}/api/orders/place`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.message || "Order failed!");
+        return;
+      }
+
+      alert("Order placed successfully!");
+    } catch (err) {
+      alert("Order failed!");
+    }
+  };
+
   return (
     <div className="cartitems">
 
-      {/* Headers */}
       <div className="cartitems-format-main">
         <p>Products</p>
         <p>Title</p>
@@ -36,16 +94,13 @@ const CartItems = () => {
       </div>
       <hr />
 
-      {/* When cart is empty */}
       {cartEntries.length === 0 ? (
         <div className="cart-empty">
           <p>Your cart is empty 😔</p>
         </div>
       ) : (
         cartEntries.map(([productId, qty]) => {
-          const product =
-            products.find((p) => p._id === productId) || null;
-
+          const product = products.find((p) => p._id === productId);
           if (!product) return null;
 
           return (
@@ -80,11 +135,11 @@ const CartItems = () => {
         })
       )}
 
-      {/* Totals */}
       {cartEntries.length > 0 && (
         <div className="cartitems-down">
           <div className="cartitems-total">
             <h1>Cart Totals</h1>
+
             <div>
               <div className="cartitems-total-item">
                 <p>Subtotal</p>
@@ -104,7 +159,10 @@ const CartItems = () => {
               </div>
             </div>
 
-            <button className="checkout-btn">PROCEED TO CHECKOUT</button>
+            {/* FINAL ORDER BUTTON */}
+            <button className="checkout-btn" onClick={placeOrder}>
+              PROCEED TO CHECKOUT
+            </button>
           </div>
         </div>
       )}

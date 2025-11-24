@@ -179,88 +179,226 @@
 //  };
 // export default LoginSignup;
 
+// import React, { useState, useContext } from "react";
+// import { useNavigate } from "react-router-dom";
+// import { ShopContext } from "../context/ShopContext";
+// import "./CSS/LoginSignup.css";
+
+// const LoginSignup = () => {
+//   const navigate = useNavigate();
+//   const { signup, login } = useContext(ShopContext);
+
+//   const [isLogin, setIsLogin] = useState(true);
+//   const [isLoading, setIsLoading] = useState(false);
+
+//   const [form, setForm] = useState({
+//     name: "",
+//     email: "",
+//     password: "",
+//   });
+
+//   const handleChange = (e) => {
+//     setForm({ ...form, [e.target.name]: e.target.value });
+//   };
+
+//   // -------------------------------
+//   // SUBMIT HANDLER (FIXED)
+//   // -------------------------------
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+//     setIsLoading(true);
+
+//     if (isLogin) {
+//       // LOGIN
+//       const result = await login({
+//         email: form.email,
+//         password: form.password,
+//       });
+
+//       if (result.ok) {
+//         alert("Login successful!");
+
+//         // FIXED — backend returns { userId, name, email, isAdmin, token }
+//         if (result.isAdmin) navigate("/admin");
+//         else navigate("/");
+
+//         return setIsLoading(false);
+//       }
+
+//       alert(result.message || "Login failed.");
+//       setIsLoading(false);
+//     } else {
+//       // SIGNUP
+//       const result = await signup({
+//         name: form.name,
+//         email: form.email,
+//         password: form.password,
+//       });
+
+//       if (result.ok) {
+//         alert("Account created! Please log in.");
+//         setIsLogin(true);
+//         setIsLoading(false);
+//         return;
+//       }
+
+//       alert(result.message || "Signup failed.");
+//       setIsLoading(false);
+//     }
+//   };
+
+//   return (
+//     <div className="loginsignup">
+//       <div className="loginsignup-container">
+//         <form className="loginsignup-form" onSubmit={handleSubmit}>
+//           {/* TITLE */}
+//           <h1>{isLogin ? "Login" : "Sign Up"}</h1>
+
+//           {/* FORM FIELDS */}
+//           <div className="loginsignup-fields">
+//             {!isLogin && (
+//               <input
+//                 type="text"
+//                 name="name"
+//                 placeholder="Your Name"
+//                 value={form.name}
+//                 onChange={handleChange}
+//                 required
+//               />
+//             )}
+
+//             <input
+//               type="email"
+//               name="email"
+//               placeholder="Email Address"
+//               value={form.email}
+//               onChange={handleChange}
+//               required
+//             />
+
+//             <input
+//               type="password"
+//               name="password"
+//               placeholder="Password"
+//               value={form.password}
+//               onChange={handleChange}
+//               required
+//             />
+//           </div>
+
+//           {/* Toggle Text */}
+//           <p className="loginsignup-toggle">
+//             {isLogin ? (
+//               <>
+//                 Don't have an account?{" "}
+//                 <span onClick={() => setIsLogin(false)}>Sign up here</span>
+//               </>
+//             ) : (
+//               <>
+//                 Already have an account?{" "}
+//                 <span onClick={() => setIsLogin(true)}>Login here</span>
+//               </>
+//             )}
+//           </p>
+
+//           {/* Submit Button */}
+//           <button type="submit" className="loginsignup-btn" disabled={isLoading}>
+//             {isLoading ? "Please wait..." : isLogin ? "Login" : "Sign Up"}
+//           </button>
+//         </form>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default LoginSignup;
+
 import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import "./CSS/LoginSignup.css";
 
 const LoginSignup = () => {
-  const navigate = useNavigate();
-  const { signup, login } = useContext(ShopContext);
+  const [isLogin, setIsLogin] = useState(false);
+  const [isAdminLogin, setIsAdminLogin] = useState(false);
 
-  const [isLogin, setIsLogin] = useState(true); // default: login page
-  const [isLoading, setIsLoading] = useState(false);
-
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
   });
 
+  const { signup, login } = useContext(ShopContext);
+  const navigate = useNavigate();
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // -------------------------------
-  // SUBMIT HANDLER
-  // -------------------------------
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
 
-    if (isLogin) {
-      // LOGIN
+    // -------------------------------
+    // LOGIN
+    // -------------------------------
+    if (isLogin || isAdminLogin) {
       const result = await login({
-        email: form.email,
-        password: form.password,
+        email: formData.email,
+        password: formData.password,
       });
 
-      if (result.ok) {
-        alert("Login successful!");
-
-        if (result.data.isAdmin) navigate("/admin");
-        else navigate("/");
-
-        return setIsLoading(false);
-      }
-
-      alert(result.message || "Login failed.");
-      setIsLoading(false);
-    } else {
-      // SIGNUP
-      const result = await signup({
-        name: form.name,
-        email: form.email,
-        password: form.password,
-      });
-
-      if (result.ok) {
-        alert("Account created! Please log in.");
-        setIsLogin(true);
-        setIsLoading(false);
+      if (!result.ok) {
+        alert(result.message);
         return;
       }
 
-      alert(result.message || "Signup failed.");
-      setIsLoading(false);
+      // ⭐ READ ADMIN FLAG FROM CONTEXT RESULT
+      if (result.isAdmin === true) {
+        alert("Admin login successful!");
+        navigate("/admin");
+      } else {
+        alert("User login successful!");
+        navigate("/");
+      }
+
+      return;
     }
+
+    // -------------------------------
+    // SIGN UP
+    // -------------------------------
+    const res = await signup({
+      name: formData.name,
+      email: formData.email,
+      password: formData.password,
+    });
+
+    if (!res.ok) {
+      alert(res.message);
+      return;
+    }
+
+    alert("Signup successful!");
+    setIsLogin(true);
   };
 
   return (
     <div className="loginsignup">
       <div className="loginsignup-container">
         <form className="loginsignup-form" onSubmit={handleSubmit}>
-          {/* TITLE */}
-          <h1>{isLogin ? "Login" : "Sign Up"}</h1>
+          <h1>
+            {isAdminLogin ? "Admin Login" : isLogin ? "Login" : "Sign Up"}
+          </h1>
 
-          {/* FORM FIELDS */}
           <div className="loginsignup-fields">
-            {!isLogin && (
+            {/* SIGNUP ONLY */}
+            {!isLogin && !isAdminLogin && (
               <input
                 type="text"
                 name="name"
                 placeholder="Your Name"
-                value={form.name}
+                value={formData.name}
                 onChange={handleChange}
                 required
               />
@@ -270,7 +408,7 @@ const LoginSignup = () => {
               type="email"
               name="email"
               placeholder="Email Address"
-              value={form.email}
+              value={formData.email}
               onChange={handleChange}
               required
             />
@@ -279,32 +417,47 @@ const LoginSignup = () => {
               type="password"
               name="password"
               placeholder="Password"
-              value={form.password}
+              value={formData.password}
               onChange={handleChange}
               required
             />
           </div>
 
-          {/* Toggle text */}
-          <p className="loginsignup-toggle">
-            {isLogin ? (
-              <>
-                Don't have an account?{" "}
-                <span onClick={() => setIsLogin(false)}>Sign up here</span>
-              </>
-            ) : (
-              <>
-                Already have an account?{" "}
-                <span onClick={() => setIsLogin(true)}>Login here</span>
-              </>
-            )}
-          </p>
+          {/* LOGIN <-> SIGNUP LINKS */}
+          {!isAdminLogin && (
+            <p className="loginsignup-toggle">
+              {isLogin ? (
+                <>
+                  Don't have an account?{" "}
+                  <span onClick={() => setIsLogin(false)}>Sign up</span>
+                </>
+              ) : (
+                <>
+                  Already have an account?{" "}
+                  <span onClick={() => setIsLogin(true)}>Login</span>
+                </>
+              )}
+            </p>
+          )}
 
-          {/* Submit button */}
-          <button type="submit" className="loginsignup-btn" disabled={isLoading}>
-            {isLoading ? "Please wait..." : isLogin ? "Login" : "Sign Up"}
+          {/* SUBMIT BUTTON */}
+          <button type="submit" className="loginsignup-btn">
+            {isAdminLogin ? "Login as Admin" : isLogin ? "Login" : "Continue"}
           </button>
         </form>
+
+        {/* ADMIN LOGIN BUTTON */}
+        {isLogin && !isAdminLogin && (
+          <button
+            className="admin-btn"
+            onClick={() => {
+              setIsAdminLogin(true);
+              setIsLogin(true);
+            }}
+          >
+            Admin Login
+          </button>
+        )}
       </div>
     </div>
   );

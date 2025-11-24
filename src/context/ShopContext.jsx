@@ -6,7 +6,10 @@ const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const ShopContextProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
+  const [popular, setPopular] = useState([]);
+  const [newCollections, setNewCollections] = useState([]);
   const [cartItems, setCartItems] = useState({});
+
   const [user, setUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || null;
@@ -14,16 +17,18 @@ const ShopContextProvider = ({ children }) => {
       return null;
     }
   });
+
   const [token, setToken] = useState(localStorage.getItem("token") || null);
-  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
-  const currentUserId = user?.userId || "guest";
+  // ------------------------------
+  // FIXED — Correct userId detection
+  // ------------------------------
+  const currentUserId = user && user.userId ? user.userId : null;
 
-  /* --------------------------------------------------
-     PRODUCTS FETCH
-  --------------------------------------------------*/
+  /* -------------------------
+        FETCH PRODUCTS
+  -------------------------- */
   const fetchProducts = async () => {
-    setIsLoadingProducts(true);
     try {
       const res = await fetch(`${API}/api/products`);
       const data = await res.json();
@@ -31,13 +36,31 @@ const ShopContextProvider = ({ children }) => {
     } catch (err) {
       console.error("fetchProducts:", err);
     }
-    setIsLoadingProducts(false);
   };
 
-  /* --------------------------------------------------
-     AUTH
-  --------------------------------------------------*/
+  const fetchPopular = async () => {
+    try {
+      const res = await fetch(`${API}/api/products/popular`);
+      const data = await res.json();
+      setPopular(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
+  const fetchNewCollections = async () => {
+    try {
+      const res = await fetch(`${API}/api/products/newcollections`);
+      const data = await res.json();
+      setNewCollections(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  /* -------------------------
+        SIGNUP
+  -------------------------- */
   const signup = async ({ name, email, password }) => {
     try {
       const res = await fetch(`${API}/api/auth/signup`, {
@@ -45,14 +68,19 @@ const ShopContextProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
+      if (!res.ok) return { ok: false, message: data.message };
+
       return { ok: true, data };
     } catch (err) {
       return { ok: false, message: err.message };
     }
   };
 
+  /* -------------------------
+        LOGIN (USER + ADMIN)
+  -------------------------- */
   const login = async ({ email, password }) => {
     try {
       const res = await fetch(`${API}/api/auth/login`, {
@@ -60,22 +88,28 @@ const ShopContextProvider = ({ children }) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
+
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.message);
+      if (!res.ok) return { ok: false, message: data.message };
 
+      // Save login data
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data));
       setToken(data.token);
       setUser(data);
 
       await loadCartForUser(data.userId);
-      return { ok: true };
+
+      return { ok: true, isAdmin: data.isAdmin };
     } catch (err) {
       return { ok: false, message: err.message };
     }
   };
 
+  /* -------------------------
+        LOGOUT
+  -------------------------- */
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -84,16 +118,23 @@ const ShopContextProvider = ({ children }) => {
     setCartItems({});
   };
 
-  /* --------------------------------------------------
-     CART LOAD & SAVE
-  --------------------------------------------------*/
+  /* -------------------------
+        FIXED LOAD CART
+  -------------------------- */
+  const loadCartForUser = async (userId) => {
+    if (!userId) return; // Prevent /undefined API calls
 
-  const loadCartForUser = async (userId = currentUserId) => {
     try {
-      const res = await fetch(`${API}/api/cart/${userId}`);
+      const res = await fetch(`${API}/api/cart/${userId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
       const data = await res.json();
 
-      if (!data.cartItems) return setCartItems({});
+      if (!data?.cartItems) {
+        setCartItems({});
+        return;
+      }
 
       const map = {};
       data.cartItems.forEach((item) => {
@@ -103,17 +144,25 @@ const ShopContextProvider = ({ children }) => {
 
       setCartItems(map);
     } catch (err) {
-      console.error("loadCartForUser:", err);
+      console.error("loadCartForUser ERROR:", err);
     }
   };
 
-  const persistCartForUser = async (userId = currentUserId, cart = cartItems) => {
+  /* -------------------------
+        PERSIST CART
+  -------------------------- */
+  const persistCartForUser = async (
+    userId = currentUserId,
+    cart = cartItems
+  ) => {
+    if (!userId || !token) return;
+
     try {
       await fetch(`${API}/api/cart/${userId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ cart }),
       });
@@ -122,28 +171,28 @@ const ShopContextProvider = ({ children }) => {
     }
   };
 
-  /* --------------------------------------------------
-     CART OPERATIONS
-  --------------------------------------------------*/
-
+  /* -------------------------
+        ADD / REMOVE CART
+  -------------------------- */
   const addToCart = (productId, qty = 1) => {
+    const pid = productId.toString();
+
     setCartItems((prev) => {
-      const updated = { ...prev, [productId]: (prev[productId] || 0) + qty };
+      const updated = { ...prev, [pid]: (prev[pid] || 0) + qty };
       persistCartForUser(currentUserId, updated);
       return updated;
     });
   };
 
   const removeFromCart = (productId, qty = 1) => {
-    setCartItems((prev) => {
-      const newQty = (prev[productId] || 0) - qty;
-      const updated = { ...prev };
+    const pid = productId.toString();
 
-      if (newQty <= 0) {
-        delete updated[productId];
-      } else {
-        updated[productId] = newQty;
-      }
+    setCartItems((prev) => {
+      const updated = { ...prev };
+      const newQty = (prev[pid] || 0) - qty;
+
+      if (newQty <= 0) delete updated[pid];
+      else updated[pid] = newQty;
 
       persistCartForUser(currentUserId, updated);
       return updated;
@@ -157,83 +206,33 @@ const ShopContextProvider = ({ children }) => {
 
   const getTotalCartAmount = () => {
     return Object.entries(cartItems).reduce((total, [pid, qty]) => {
-      const p = products.find((pr) => pr._id === pid);
-      if (!p) return total;
-      return total + p.new_price * qty;
+      const product = products.find((p) => p._id === pid);
+      return product ? total + product.new_price * qty : total;
     }, 0);
   };
 
-  const getTotalCartItems = () => {
-    return Object.values(cartItems).reduce((a, b) => a + b, 0);
-  };
+  const getTotalCartItems = () =>
+    Object.values(cartItems).reduce((a, b) => a + b, 0);
 
-  /* --------------------------------------------------
-     ADMIN PRODUCT CRUD
-  --------------------------------------------------*/
-
-  const getAuthHeader = () =>
-    token ? { Authorization: `Bearer ${token}` } : {};
-
-  const addProduct = async (product) => {
-    try {
-      const res = await fetch(`${API}/api/products`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeader() },
-        body: JSON.stringify(product),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
-      fetchProducts();
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, message: err.message };
-    }
-  };
-
-  const updateProduct = async (id, updates) => {
-    try {
-      const res = await fetch(`${API}/api/products/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", ...getAuthHeader() },
-        body: JSON.stringify(updates),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
-      fetchProducts();
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, message: err.message };
-    }
-  };
-
-  const deleteProduct = async (id) => {
-    try {
-      const res = await fetch(`${API}/api/products/${id}`, {
-        method: "DELETE",
-        headers: { ...getAuthHeader() },
-      });
-      if (!res.ok) throw new Error("Delete failed");
-      fetchProducts();
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, message: err.message };
-    }
-  };
-
-  /* --------------------------------------------------
-     On Mount
-  --------------------------------------------------*/
+  /* -------------------------
+        FIXED useEffect
+  -------------------------- */
   useEffect(() => {
     fetchProducts();
-    loadCartForUser(currentUserId);
+    fetchPopular();
+    fetchNewCollections();
   }, []);
 
-  /* --------------------------------------------------
-     PROVIDER VALUE
-  --------------------------------------------------*/
+  useEffect(() => {
+    if (user && user.userId) {
+      loadCartForUser(user.userId);
+    }
+  }, [user]);
+
   const value = {
     products,
-    isLoadingProducts,
+    popular,
+    newCollections,
 
     user,
     token,
@@ -245,12 +244,9 @@ const ShopContextProvider = ({ children }) => {
     addToCart,
     removeFromCart,
     clearCart,
+
     getTotalCartAmount,
     getTotalCartItems,
-
-    addProduct,
-    updateProduct,
-    deleteProduct,
   };
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
